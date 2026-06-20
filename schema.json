@@ -1,0 +1,67 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://example.com",
+    "title": "screen time",
+    "description": "JSON schemea to represent screen time",
+    "type": "object",
+    "properties": {
+        "data": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "object",
+                        "properties": {
+                            "hours": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 24
+                            },
+                            "minutes": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 59
+                            }
+                        },
+                        "required": [
+                            "hours",
+                            "minutes"
+                        ]
+                    },
+                    "details": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "object",
+                            "properties": {
+                                "hours": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 24
+                                },
+                                "minutes": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 59
+                                }
+                            },
+                            "required": [
+                                "hours",
+                                "minutes"
+                            ],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": [
+                    "date",
+                    "amount",
+                    "details"
+                ]
+            }
+        }
+    }
+}
