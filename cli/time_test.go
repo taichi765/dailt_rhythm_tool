@@ -94,12 +94,12 @@ func TestTimeOnlyFormat(t *testing.T) {
 	}{
 		{
 			desc: "hour_single_digit",
-			to:   TimeOnly{hour: 8, minute: 32},
+			to:   TimeOnly{Hour: 8, Minute: 32},
 			want: "08:32",
 		},
 		{
 			desc: "minute_single_digit",
-			to:   TimeOnly{hour: 23, minute: 7},
+			to:   TimeOnly{Hour: 23, Minute: 7},
 			want: "23:07",
 		},
 	}

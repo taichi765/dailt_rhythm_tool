@@ -13,25 +13,46 @@ import (
 )
 
 const (
-	lifecycleFile  = "../lifecycle.csv"
-	attendanceFile = "../attendance.csv"
-	screentimeFile = "../screentime.json"
+	LifecycleFile  = "../lifecycle.csv"
+	AttendanceFile = "../attendance.csv"
+	ScreentimeFile = "../screentime.json"
 )
 
+type Feature int
+
+const (
+	FeatureLifeCycle Feature = iota
+	FeatureAttendance
+	FeatureScreenTime
+)
+
+func AllFeatures() []Feature {
+	return []Feature{
+		FeatureLifeCycle,
+		FeatureAttendance,
+		FeatureScreenTime,
+	}
+}
+
 type CLI struct {
-	TodayOnly bool `help:"今日のデータのみ入力する" default:"false" name:"today" short:"t"`
+	TodayOnly  bool `help:"今日のデータのみ入力する" default:"false" name:"today" short:"t"`
+	LifeCycle  bool `help:"起床・就寝時刻の入力を有効にする" short:"l"`
+	Attendance bool `help:"出席の入力を有効にする" short:"a"`
+	ScreenTime bool `help:"スクリーンタイムの入力を有効にする" short:"s"`
 }
 
 func (c *CLI) Run() error {
 	s := State{
-		fname: lifecycleFile,
+		lifecycle: LifeCycleState{
+			fname: LifecycleFile,
+		},
 	}
-	err := s.readRows()
+	err := s.lifecycle.readRows()
 	if err != nil {
 		return err
 	}
 
-	last, err := getLastDate(s.rows)
+	last, err := getLastDate(s.lifecycle.rows)
 	if err != nil {
 		return err
 	}
@@ -40,10 +61,13 @@ func (c *CLI) Run() error {
 	today := time.Now().Local()
 
 	if c.TodayOnly {
-		err := s.runOnce(today)
+		err := s.lifecycle.runOnce(today)
 		if errors.Is(err, huh.ErrUserAborted) {
-			return s.handleAbort()
+			return s.lifecycle.handleAbort()
 		} else if err != nil {
+			return err
+		}
+		if err := s.lifecycle.flash(); err != nil {
 			return err
 		}
 	}
@@ -51,41 +75,86 @@ func (c *CLI) Run() error {
 	return nil
 }
 
+func (c *CLI) selectFeatures() []Feature {
+	if !c.LifeCycle && !c.Attendance && !c.ScreenTime {
+		return AllFeatures()
+	}
+	var fs []Feature
+	if c.LifeCycle {
+		fs = append(fs, FeatureLifeCycle)
+	}
+	if c.Attendance {
+		fs = append(fs, FeatureAttendance)
+	}
+	if c.ScreenTime {
+		fs = append(fs, FeatureScreenTime)
+	}
+	return fs
+}
+
 type State struct {
+	features   []Feature
+	lifecycle  LifeCycleState
+	attendance AttendanceState
+	screentime ScreenTimeState
+}
+
+func (s *State) runOnce(date time.Time) error {
+	for _, f := range s.features {
+		switch f {
+		case FeatureLifeCycle:
+			err := s.lifecycle.runOnce(date)
+			if err != nil {
+				return err
+			}
+		case FeatureAttendance:
+			//s.attendance.runOnce(date)
+		case FeatureScreenTime:
+			//todo
+		default:
+			panic(fmt.Sprintf("unknown feature: %v", f))
+		}
+	}
+	return nil
+}
+
+type LifeCycleState struct {
 	fname string
 	rows  [][]string
 }
 
-func (s *State) runOnce(date time.Time) error {
-	wokeupAt, err := runForm(WokeupAt, date)
+func (ls *LifeCycleState) runOnce(date time.Time) error {
+	wokeupAt, err := runLifecycleForm(WokeupAt, date)
 	if err != nil {
 		return err
 	}
 
-	bedtime, err := runForm(BedTime, date)
+	bedtime, err := runLifecycleForm(BedTime, date)
 	if err != nil {
 		return err
 	}
 
-	s.addData(date, wokeupAt, bedtime)
+	ls.addData(date, wokeupAt, bedtime)
 
 	return nil
 }
 
-// Adds new data to [State.rows].
-func (s *State) addData(t time.Time, wokeupAt TimeOnly, bedTime TimeOnly) {
-	s.rows = append(s.rows, []string{t.Format(csvTimeFormat), wokeupAt.Format(), bedTime.Format()})
+// Adds new data to [LifeCycleState.rows].
+func (ls *LifeCycleState) addData(t time.Time, wokeupAt TimeOnly, bedTime TimeOnly) {
+	ls.rows = append(ls.rows, []string{t.Format(csvTimeFormat), wokeupAt.Format(), bedTime.Format()})
 }
 
-func (s *State) flash() error {
-	f, err := os.Create(s.fname)
+// Writes all contents to the file.
+func (ls *LifeCycleState) flash() error {
+	f, err := os.Create(ls.fname)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
 	w := csv.NewWriter(f)
-	err = w.WriteAll(s.rows)
+	fmt.Println(ls.rows)
+	err = w.WriteAll(ls.rows)
 	if err != nil {
 		return err
 	}
@@ -94,8 +163,8 @@ func (s *State) flash() error {
 }
 
 // Reads rows from the file specified by [State.fname].
-func (s *State) readRows() error {
-	f, err := os.Open(s.fname)
+func (ls *LifeCycleState) readRows() error {
+	f, err := os.Open(ls.fname)
 	if err != nil {
 		return err
 	}
@@ -106,21 +175,39 @@ func (s *State) readRows() error {
 	if err != nil {
 		return err
 	}
-	s.rows = rows
+	ls.rows = rows
 
 	return nil
 }
 
-func (s *State) handleAbort() error {
+func (ls *LifeCycleState) handleAbort() error {
 	shouldSave, err := askSaveChanges()
 	if err != nil {
 		return err
 	}
 
 	if shouldSave {
-		return s.flash()
+		return ls.flash()
 	}
 	return nil
+}
+
+type AttendanceState struct {
+	fname   string
+	classes [][]string
+	rows    [][]string
+}
+
+type ScreenTimeState struct {
+	fname string
+}
+
+type ScreenTime struct {
+	Data []struct {
+		Date    string              `json:"date"`
+		Amount  TimeOnly            `json:"amount"`
+		Details map[string]TimeOnly `json:"details"`
+	} `json:"data"`
 }
 
 func getLastDate(rows [][]string) (date *time.Time, err error) {

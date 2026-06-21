@@ -15,7 +15,7 @@ const (
 	BedTime
 )
 
-func runForm(kind FormKind, date time.Time) (TimeOnly, error) {
+func runLifecycleForm(kind FormKind, date time.Time) (TimeOnly, error) {
 	var hour string
 	var minutes string
 	titleBase := getTitleBaseFromKind(kind)
@@ -57,6 +57,10 @@ func runForm(kind FormKind, date time.Time) (TimeOnly, error) {
 	}
 
 	return ret, nil
+}
+
+func runAttendanceForm() error {
+	return nil
 }
 
 // Asks if user wants to save changes before exit.

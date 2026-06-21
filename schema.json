@@ -16,20 +16,20 @@
                     "amount": {
                         "type": "object",
                         "properties": {
-                            "hours": {
+                            "hour": {
                                 "type": "integer",
                                 "minimum": 0,
                                 "maximum": 24
                             },
-                            "minutes": {
+                            "minute": {
                                 "type": "integer",
                                 "minimum": 0,
                                 "maximum": 59
                             }
                         },
                         "required": [
-                            "hours",
-                            "minutes"
+                            "hour",
+                            "minute"
                         ]
                     },
                     "details": {
@@ -37,20 +37,20 @@
                         "additionalProperties": {
                             "type": "object",
                             "properties": {
-                                "hours": {
+                                "hour": {
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 24
                                 },
-                                "minutes": {
+                                "minute": {
                                     "type": "integer",
                                     "minimum": 0,
                                     "maximum": 59
                                 }
                             },
                             "required": [
-                                "hours",
-                                "minutes"
+                                "hour",
+                                "minute"
                             ],
                             "additionalProperties": false
                         }

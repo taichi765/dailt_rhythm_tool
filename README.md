@@ -1,4 +1,4 @@
-# daily_rhythm_tool
+# lifecycle-tool
 Personal tool to collect and analyze daily rhythms.
 
 ## attendance.csv

@@ -1,4 +1,4 @@
-module github.com/taichi765/lifecycle-history
+module github.com/taichi765/lifecycle-tool
 
 go 1.26.4
 

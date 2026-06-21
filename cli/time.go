@@ -13,8 +13,8 @@ const (
 )
 
 type TimeOnly struct {
-	hour   uint8
-	minute uint8
+	Hour   uint8 `json:"hour"`
+	Minute uint8 `json:"minute"`
 }
 
 func NewTimeOnly(hour, minute uint8) (TimeOnly, error) {
@@ -26,11 +26,11 @@ func NewTimeOnly(hour, minute uint8) (TimeOnly, error) {
 	}
 
 	return TimeOnly{
-		hour:   hour,
-		minute: minute,
+		Hour:   hour,
+		Minute: minute,
 	}, nil
 }
 
 func (td *TimeOnly) Format() string {
-	return fmt.Sprintf("%02d:%02d", td.hour, td.minute)
+	return fmt.Sprintf("%02d:%02d", td.Hour, td.Minute)
 }
